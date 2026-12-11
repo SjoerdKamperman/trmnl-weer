@@ -1,0 +1,21 @@
+name: Weer (NL)
+description: Nederlands weer voor TRMNL via Open-Meteo (vandaag, zonsopgang/zonsondergang, komende 12 uur en komende 2 dagen)
+watch:
+  - .trmnlp.yml
+  - src
+custom_fields:
+  - keyname: location_name
+    field_type: string
+    name: Locatienaam
+    description: Naam van je woonplaats (wordt getoond in de titelbalk)
+    default: Utrecht
+  - keyname: latitude
+    field_type: string
+    name: Breedtegraad (latitude)
+    description: Breedtegraad van je huisadres, bijv. 52.0907
+    default: "52.0907"
+  - keyname: longitude
+    field_type: string
+    name: Lengtegraad (longitude)
+    description: Lengtegraad van je huisadres, bijv. 5.1214
+    default: "5.1214"

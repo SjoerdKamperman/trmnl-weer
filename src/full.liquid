@@ -1,4 +1,4 @@
-{%- assign w = weather | default: data -%}
+{%- assign w = source | default: weather | default: data -%}
 <style>
   .weer-root {
     display: flex;
