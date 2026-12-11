@@ -1,0 +1,256 @@
+{%- assign w = weather | default: data -%}
+<style>
+  .weer-root {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 16px 22px 10px 22px;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #000;
+    background: #fff;
+  }
+  .weer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #000;
+    padding-bottom: 12px;
+  }
+  .weer-now {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .weer-temp {
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .weer-now-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .weer-desc {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .weer-feels {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .weer-stats {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 8px 22px;
+    text-align: left;
+  }
+  .weer-stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 700;
+  }
+  .weer-stat-val {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .weer-section-title {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .weer-hourly {
+    padding: 10px 0;
+    border-bottom: 2px solid #000;
+  }
+  .weer-hourly-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .weer-hour-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+    border: 1.5px solid #000;
+    border-radius: 6px;
+  }
+  .weer-hour-time {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .weer-hour-temp {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .weer-hour-rain {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .weer-days {
+    padding: 10px 0 6px 0;
+  }
+  .weer-days-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .weer-day-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    border: 1.5px solid #000;
+    border-radius: 6px;
+  }
+  .weer-day-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .weer-day-name {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .weer-day-sub {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .weer-day-right {
+    text-align: right;
+  }
+  .weer-day-temps {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .weer-day-extra {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .weer-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1.5px solid #000;
+    padding-top: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+</style>
+
+<div class="weer-root">
+  <!-- Vandaag: huidig weer + zonsopgang/zonsondergang -->
+  <div class="weer-top">
+    <div class="weer-now">
+      <div class="weer-icon-lg">
+        {%- case w.current.icon -%}
+          {%- when "sun" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          {%- when "moon" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          {%- when "partly-cloudy" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M17.66 6.34l1.41-1.41"/><path d="M16 12a4 4 0 0 0-7.46-2"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg>
+          {%- when "fog" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M3 19h18M5 22h14"/></svg>
+          {%- when "drizzle" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v1M12 19v1M16 19v1"/></svg>
+          {%- when "rain" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19l-1 3M12 19l-1 3M16 19l-1 3"/></svg>
+          {%- when "snow" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><circle cx="8" cy="20" r="1"/><circle cx="12" cy="21" r="1"/><circle cx="16" cy="20" r="1"/></svg>
+          {%- when "storm" -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M13 12l-3 5h4l-3 5"/></svg>
+          {%- else -%}<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+        {%- endcase -%}
+      </div>
+      <div class="weer-temp">{{ w.current.temp }}°</div>
+      <div class="weer-now-meta">
+        <div class="weer-desc">{{ w.current.label }}</div>
+        <div class="weer-feels">Voelt als {{ w.current.feels_like }}° · Min {{ w.today.temp_min }}° / Max {{ w.today.temp_max }}°</div>
+      </div>
+    </div>
+
+    <div class="weer-stats">
+      <div>
+        <div class="weer-stat-label">Zonsopgang</div>
+        <div class="weer-stat-val">↑ {{ w.today.sunrise }}</div>
+      </div>
+      <div>
+        <div class="weer-stat-label">Zonsondergang</div>
+        <div class="weer-stat-val">↓ {{ w.today.sunset }}</div>
+      </div>
+      <div>
+        <div class="weer-stat-label">Wind</div>
+        <div class="weer-stat-val">{{ w.current.wind_kmh }} km/u {{ w.current.wind_dir }}</div>
+      </div>
+      <div>
+        <div class="weer-stat-label">Neerslag</div>
+        <div class="weer-stat-val">{{ w.today.precip_prob }}% · {{ w.today.precip_mm }} mm</div>
+      </div>
+      <div>
+        <div class="weer-stat-label">Luchtvochtigheid</div>
+        <div class="weer-stat-val">{{ w.current.humidity }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Komende 12 uur -->
+  <div class="weer-hourly">
+    <div class="weer-section-title">Komende 12 uur</div>
+    <div class="weer-hourly-grid">
+      {%- for h in w.next_12h -%}
+      <div class="weer-hour-card">
+        <div class="weer-hour-time">{{ h.time }}</div>
+        {%- case h.icon -%}
+          {%- when "sun" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          {%- when "moon" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          {%- when "partly-cloudy" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M20 12h2M17.66 6.34l1.41-1.41"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg>
+          {%- when "rain" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19l-1 3M12 19l-1 3M16 19l-1 3"/></svg>
+          {%- when "drizzle" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v1M12 19v1M16 19v1"/></svg>
+          {%- when "snow" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><circle cx="8" cy="20" r="1"/><circle cx="12" cy="21" r="1"/><circle cx="16" cy="20" r="1"/></svg>
+          {%- when "storm" -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M13 12l-3 5h4l-3 5"/></svg>
+          {%- else -%}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+        {%- endcase -%}
+        <div class="weer-hour-temp">{{ h.temp }}°</div>
+        <div class="weer-hour-rain">💧 {{ h.precip_prob }}%</div>
+      </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <!-- Komende 2 dagen -->
+  <div class="weer-days">
+    <div class="weer-section-title">Komende 2 dagen</div>
+    <div class="weer-days-grid">
+      {%- for d in w.next_days -%}
+      <div class="weer-day-card">
+        <div class="weer-day-left">
+          {%- case d.icon -%}
+            {%- when "sun" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            {%- when "partly-cloudy" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M20 12h2M17.66 6.34l1.41-1.41"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg>
+            {%- when "rain" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19l-1 3M12 19l-1 3M16 19l-1 3"/></svg>
+            {%- when "drizzle" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v1M12 19v1M16 19v1"/></svg>
+            {%- when "snow" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><circle cx="8" cy="20" r="1"/><circle cx="12" cy="21" r="1"/><circle cx="16" cy="20" r="1"/></svg>
+            {%- when "storm" -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M13 12l-3 5h4l-3 5"/></svg>
+            {%- else -%}<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+          {%- endcase -%}
+          <div>
+            <div class="weer-day-name">{{ d.day_label }} · {{ d.date_label }}</div>
+            <div class="weer-day-sub">{{ d.label }}</div>
+          </div>
+        </div>
+        <div class="weer-day-right">
+          <div class="weer-day-temps">{{ d.temp_max }}° / {{ d.temp_min }}°</div>
+          <div class="weer-day-extra">💧 {{ d.precip_prob }}% · {{ d.wind_kmh }} km/u</div>
+        </div>
+      </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <!-- Titelbalk -->
+  <div class="weer-footer">
+    <span>{{ location_name | default: "Thuis" }} · {{ w.today.date_label }}</span>
+    <span>Open-Meteo (KNMI) · Bijgewerkt {{ w.updated_at }}</span>
+  </div>
+</div>
